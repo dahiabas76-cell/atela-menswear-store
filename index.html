@@ -118,4 +118,35 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editin
 function deleteProduct(id){if(!confirm('Delete this product?'))return;products=products.filter(p=>p.id!==id);saveProducts();renderAdminProducts();if(editingProductId===id)resetProductForm();}
 function saveProduct(){const name=document.getElementById('pName').value.trim(),price=Number(document.getElementById('pPrice').value);if(!name||!Number.isFinite(price)||price<=0){alert('Please enter a product name and a price greater than zero.');return;}const file=document.getElementById('pPhoto').files[0];const finish=(image)=>{if(editingProductId!==null){const p=products.find(x=>x.id===editingProductId);Object.assign(p,{name,price,cat:document.getElementById('pCategory').value,sizes:document.getElementById('pSizes').value.trim(),color:document.getElementById('pColor').value.trim(),description:document.getElementById('pDescription').value.trim()});if(image)p.image=image;}else{products.push({id:Date.now(),name,price,cat:document.getElementById('pCategory').value,sizes:document.getElementById('pSizes').value.trim(),color:document.getElementById('pColor').value.trim(),description:document.getElementById('pDescription').value.trim(),image:image||''});}saveProducts();renderAdminProducts();resetProductForm();alert('Product saved in this browser.');};if(file){if(file.size>1500000){alert('Please choose an image smaller than 1.5 MB.');return;}const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.readAsDataURL(file);}else{finish(null);}}
 
-</script></body></html>
+</script> 
+  <button onclick="document.getElementById('atelaAdmin').style.display='block'">
+  ATÉLA ADMIN
+</button>
+
+<div id="atelaAdmin" style="display:none;padding:20px;background:#101D3A;color:white">
+  <h2>ATÉLA Admin Panel</h2>
+  <input id="productName" placeholder="Product name">
+  <input id="productPrice" type="number" placeholder="Price">
+  <input id="productImage" placeholder="Image URL">
+  <button onclick="addAtelaProduct()">Add Product</button>
+  <div id="adminProducts"></div>
+</div>
+
+<script>
+function addAtelaProduct() {
+  const name = document.getElementById('productName').value;
+  const price = document.getElementById('productPrice').value;
+  const image = document.getElementById('productImage').value;
+
+  if (!name || !price) {
+    alert('Enter product name and price');
+    return;
+  }
+
+  const products = JSON.parse(localStorage.getItem('atelaProducts') || '[]');
+  products.push({name, price, image});
+  localStorage.setItem('atelaProducts', JSON.stringify(products));
+  alert('Product saved!');
+}
+</script>
+</body></html>

@@ -75,3 +75,406 @@ footer p{color:var(--silver);font-size:12px}
 }
 </style>
 </head>
+<body>
+<header>
+<nav class="nav">
+<a class="logo" href="#">ÁTÉLA</a>
+<a href="#shop">Shop</a>
+<a href="#delivery">Delivery</a>
+<a href="#about">About</a>
+<button onclick="openAdmin()">Admin</button>
+<button onclick="openCart()">Bag (<span id="bagCount">0</span>)</button>
+</nav>
+</header>
+
+<main>
+<div class="hero">
+<div class="hero-inner">
+<div class="eyebrow">MENSWEAR · LEBANON</div>
+<h1>Made for your kind of style.</h1>
+<p>Everyday essentials, relaxed streetwear and smarter pieces. Find your next look with ÁTÉLA.</p>
+<a class="primary" href="#shop">SHOP THE COLLECTION</a>
+</div>
+</div>
+
+<section id="shop">
+<div class="section-top">
+<div>
+<div class="eyebrow" style="color:var(--burgundy)">ÁTÉLA · WEAR YOUR IDENTITY</div>
+<h2>THE MENSWEAR EDIT</h2>
+<p class="muted">Explore the latest ÁTÉLA pieces.</p>
+</div>
+</div>
+
+<div class="filters">
+<button class="filter active" onclick="setFilter('ALL',this)">ALL</button>
+<button class="filter" onclick="setFilter('CASUAL',this)">CASUAL</button>
+<button class="filter" onclick="setFilter('STREETWEAR',this)">STREETWEAR</button>
+<button class="filter" onclick="setFilter('SMART',this)">SMART</button>
+<button class="filter" onclick="setFilter('ACCESSORIES',this)">ACCESSORIES</button>
+</div>
+
+<div class="products" id="products"></div>
+</section>
+
+<div class="about" id="delivery">
+<div class="about-inner">
+<div>
+<div class="eyebrow" style="color:var(--burgundy)">FROM ORDER TO DOORSTEP</div>
+<h2>Delivery across Lebanon</h2>
+<div class="steps">
+<div class="step">
+<strong>01 · CHOOSE</strong>
+<h3>Browse</h3>
+<p class="muted">Browse the collection and add your favourite pieces to your bag.</p>
+</div>
+<div class="step">
+<strong>02 · CONFIRM</strong>
+<h3>Confirm</h3>
+<p class="muted">Send your order request. We confirm sizes, stock, delivery fee and total with you.</p>
+</div>
+<div class="step">
+<strong>03 · RECEIVE</strong>
+<h3>Receive</h3>
+<p class="muted">Delivery arrangements are confirmed directly with you before dispatch.</p>
+</div>
+</div>
+</div>
+<div class="about-mark">
+ÁTÉLA<br>
+<small style="font-size:12px;letter-spacing:4px">WEAR YOUR IDENTITY</small>
+</div>
+</div>
+</div>
+
+<section id="about">
+<div class="eyebrow" style="color:var(--burgundy)">THE ÁTÉLA IDEA</div>
+<h2>Wear Your Identity.</h2>
+<p class="muted" style="max-width:650px">ÁTÉLA brings together casual essentials, streetwear and smart everyday style. Our aim is to make finding your look simple.</p>
+</section>
+</main>
+
+<footer>
+<div class="eyebrow">STAY CONNECTED</div>
+<h2 style="color:white">Questions? Get in touch.</h2>
+<p>Order enquiries are handled through WhatsApp.</p>
+<p>ÁTÉLA · MENSWEAR · LEBANON · © <span id="year"></span></p>
+</footer>
+
+<div class="overlay" id="cartOverlay">
+<div class="panel">
+<div class="panel-head">
+<h2>Your bag</h2>
+<button class="close" onclick="closePanel('cartOverlay')">×</button>
+</div>
+<div id="cartItems"></div>
+<p><b>Estimated total: <span id="cartTotal">$0</span></b></p>
+<div class="field">
+<label>Your name</label>
+<input id="customerName" placeholder="Name">
+</div>
+<div class="field">
+<label>Delivery area</label>
+<input id="customerArea" placeholder="City / area">
+</div>
+<button class="action" onclick="checkout()">REQUEST ORDER ON WHATSAPP</button>
+<p class="muted">Your order request will open WhatsApp. Stock, sizes, delivery fees and payment are confirmed with you directly.</p>
+</div>
+</div>
+
+<div class="overlay" id="adminOverlay">
+<div class="panel">
+<div class="panel-head">
+<h2>ÁTÉLA Admin</h2>
+<button class="close" onclick="closePanel('adminOverlay')">×</button>
+</div>
+
+<div id="adminLogin">
+<p class="muted">Enter your admin password.</p>
+<div class="field">
+<label>Password</label>
+<input id="adminPassword" type="password" placeholder="Password">
+</div>
+<button class="action" onclick="loginAdmin()">LOGIN</button>
+<p id="loginError" style="color:#b00"></p>
+</div>
+
+<div id="adminTools" style="display:none">
+<h3 id="formTitle">Add a product</h3>
+<input type="hidden" id="editId">
+
+<div class="field">
+<label>Product name</label>
+<input id="pName" placeholder="Product name">
+</div>
+
+<div class="field">
+<label>Price (USD)</label>
+<input id="pPrice" type="number" min="0" step="0.01" placeholder="35">
+</div>
+
+<div class="field">
+<label>Category</label>
+<select id="pCategory">
+<option>CASUAL</option>
+<option>STREETWEAR</option>
+<option>SMART</option>
+<option>ACCESSORIES</option>
+</select>
+</div>
+
+<div class="field">
+<label>Sizes</label>
+<input id="pSizes" value="All sizes" placeholder="S, M, L, XL">
+</div>
+
+<div class="field">
+<label>Color</label>
+<input id="pColor" placeholder="Black">
+</div>
+
+<div class="field">
+<label>Description</label>
+<textarea id="pDescription" rows="2" placeholder="Product details"></textarea>
+</div>
+
+<div class="field">
+<label>Photo URL (optional)</label>
+<input id="pImage" placeholder="https://...">
+</div>
+
+<button class="action" onclick="saveProduct()">SAVE PRODUCT</button>
+<button class="action secondary" onclick="resetProductForm()">CLEAR</button>
+
+<h3>Current products</h3>
+<div id="adminList"></div>
+
+<p class="muted">Products are saved in this browser on this device only. They do not automatically sync to customers' devices. This simple admin password is not secure for a public commercial store.</p>
+</div>
+</div>
+</div>
+<script>
+const ADMIN_PASSWORD = "ÁTÉLA0000";
+
+const starterProducts = [
+ {id:1,name:"Everyday Essential Tee",price:25,category:"CASUAL",sizes:"All sizes",color:"Black",description:"A simple everyday essential.",image:""},
+ {id:2,name:"Relaxed Street Hoodie",price:45,category:"STREETWEAR",sizes:"All sizes",color:"Navy",description:"Relaxed streetwear style.",image:""},
+ {id:3,name:"Smart Casual Shirt",price:38,category:"SMART",sizes:"All sizes",color:"White",description:"An easy smart everyday piece.",image:""},
+ {id:4,name:"ÁTÉLA Cap",price:18,category:"ACCESSORIES",sizes:"One size",color:"Black",description:"Finish your look with ÁTÉLA.",image:""}
+];
+
+let products = JSON.parse(localStorage.getItem("atelaProducts") || "null") || starterProducts;
+let cart = [];
+let currentFilter = "ALL";
+
+function persist(){
+ localStorage.setItem("atelaProducts",JSON.stringify(products));
+}
+
+function money(n){
+ return "$"+Number(n).toFixed(2).replace(/\.00$/,"");
+}
+
+function renderProducts(){
+ const shown=currentFilter==="ALL"
+ ?products
+ :products.filter(p=>p.category===currentFilter);
+
+ document.getElementById("products").innerHTML=shown.length
+ ?shown.map(p=>`
+ <article class="product">
+ <div class="product-art">
+ ${p.image?`<img src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name)}">`:"ÁTÉLA"}
+ </div>
+ <div class="product-info">
+ <h3>${escapeHtml(p.name)}</h3>
+ <div class="price">${money(p.price)}</div>
+ <p>${escapeHtml(p.description||p.category)}</p>
+ <button class="add" onclick="addToCart(${p.id})">ADD TO BAG</button>
+ </div>
+ </article>`).join("")
+ :'<p class="muted">No products in this category yet.</p>';
+}
+
+function setFilter(f,btn){
+ currentFilter=f;
+ document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderProducts();
+}
+
+function addToCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ cart.push(p);
+ document.getElementById("bagCount").textContent=cart.length;
+}
+
+function openCart(){
+ renderCart();
+ document.getElementById("cartOverlay").style.display="flex";
+}
+
+function renderCart(){
+ const wrap=document.getElementById("cartItems");
+
+ wrap.innerHTML=cart.length
+ ?cart.map((p,i)=>`
+ <div class="cart-line">
+ <span>${escapeHtml(p.name)} — ${money(p.price)}</span>
+ <button class="action" onclick="removeCart(${i})">Remove</button>
+ </div>`).join("")
+ :'<p class="muted">Your bag is empty.</p>';
+
+ document.getElementById("cartTotal").textContent=
+ money(cart.reduce((s,p)=>s+Number(p.price),0));
+
+ document.getElementById("bagCount").textContent=cart.length;
+}
+
+function removeCart(i){
+ cart.splice(i,1);
+ renderCart();
+}
+
+function checkout(){
+ if(!cart.length){
+  alert("Your bag is empty.");
+  return;
+ }
+
+ const name=document.getElementById("customerName").value.trim();
+ const area=document.getElementById("customerArea").value.trim();
+
+ const lines=cart.map(p=>`- ${p.name} (${money(p.price)})`).join("\n");
+
+ const total=money(cart.reduce((s,p)=>s+Number(p.price),0));
+
+ const msg=`Hello ÁTÉLA! I would like to request this order:
+${lines}
+Estimated total: ${total}
+Name: ${name||"Not provided"}
+Delivery area: ${area||"Not provided"}
+Please confirm sizes, availability, delivery fee and payment.`;
+
+ window.open(
+ "https://wa.me/96181467524?text="+encodeURIComponent(msg),
+ "_blank"
+ );
+}
+
+function openAdmin(){
+ document.getElementById("adminOverlay").style.display="flex";
+}
+
+function loginAdmin(){
+ if(document.getElementById("adminPassword").value===ADMIN_PASSWORD){
+  document.getElementById("adminLogin").style.display="none";
+  document.getElementById("adminTools").style.display="block";
+  renderAdmin();
+ }else{
+  document.getElementById("loginError").textContent="Incorrect password.";
+ }
+}
+
+function saveProduct(){
+ const name=document.getElementById("pName").value.trim();
+ const price=Number(document.getElementById("pPrice").value);
+
+ if(!name||!Number.isFinite(price)||price<0){
+  alert("Please enter a product name and a valid price.");
+  return;
+ }
+
+ const id=Number(document.getElementById("editId").value);
+
+ const p={
+  id:id||Date.now(),
+  name,
+  price,
+  category:document.getElementById("pCategory").value,
+  sizes:document.getElementById("pSizes").value,
+  color:document.getElementById("pColor").value,
+  description:document.getElementById("pDescription").value,
+  image:document.getElementById("pImage").value.trim()
+ };
+
+ if(id){
+  products=products.map(x=>x.id===id?p:x);
+ }else{
+  products.push(p);
+ }
+
+ persist();
+ resetProductForm();
+ renderProducts();
+ renderAdmin();
+}
+
+function editProduct(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+
+ document.getElementById("editId").value=p.id;
+ document.getElementById("pName").value=p.name;
+ document.getElementById("pPrice").value=p.price;
+ document.getElementById("pCategory").value=p.category;
+ document.getElementById("pSizes").value=p.sizes||"";
+ document.getElementById("pColor").value=p.color||"";
+ document.getElementById("pDescription").value=p.description||"";
+ document.getElementById("pImage").value=p.image||"";
+ document.getElementById("formTitle").textContent="Edit product";
+}
+
+function deleteProduct(id){
+ if(confirm("Delete this product?")){
+  products=products.filter(p=>p.id!==id);
+  persist();
+  renderProducts();
+  renderAdmin();
+ }
+}
+
+function resetProductForm(){
+ ["editId","pName","pPrice","pColor","pDescription","pImage"]
+ .forEach(id=>document.getElementById(id).value="");
+
+ document.getElementById("pSizes").value="All sizes";
+ document.getElementById("pCategory").value="CASUAL";
+ document.getElementById("formTitle").textContent="Add a product";
+}
+
+function renderAdmin(){
+ document.getElementById("adminList").innerHTML=products.map(p=>`
+ <div class="cart-line">
+ <span>${escapeHtml(p.name)} · ${money(p.price)}</span>
+ <span>
+ <button class="action secondary" onclick="editProduct(${p.id})">Edit</button>
+ <button class="action" onclick="deleteProduct(${p.id})">Delete</button>
+ </span>
+ </div>`).join("")||'<p class="muted">No products yet.</p>';
+}
+
+function closePanel(id){
+ document.getElementById(id).style.display="none";
+}
+
+function escapeHtml(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+function escapeAttr(s){
+ return escapeHtml(s);
+}
+
+document.getElementById("year").textContent=new Date().getFullYear();
+renderProducts();
+</script>
+</body>
+</html>

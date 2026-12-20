@@ -239,9 +239,8 @@ footer p{color:var(--silver);font-size:12px}
 </div>
 
 <div class="field">
-<label>Photo URL (optional)</label>
-<input id="pImage" placeholder="https://...">
-</div>
+<label>Choose Product Photo</label>
+<input id="productImage" type="file" accept="image/*">
 
 <button class="action" onclick="saveProduct()">SAVE PRODUCT</button>
 <button class="action secondary" onclick="resetProductForm()">CLEAR</button>
@@ -376,39 +375,50 @@ function loginAdmin(){
   document.getElementById("loginError").textContent="Incorrect password.";
  }
 }
-
 function saveProduct(){
  const name=document.getElementById("pName").value.trim();
  const price=Number(document.getElementById("pPrice").value);
+ const id=Number(document.getElementById("editId").value);
+ const file=document.getElementById("productImage").files[0];
 
  if(!name||!Number.isFinite(price)||price<0){
   alert("Please enter a product name and a valid price.");
   return;
  }
 
- const id=Number(document.getElementById("editId").value);
+ function finishSave(image){
+  const p={
+   id:id||Date.now(),
+   name,
+   price,
+   category:document.getElementById("pCategory").value,
+   sizes:document.getElementById("pSizes").value,
+   color:document.getElementById("pColor").value,
+   description:document.getElementById("pDescription").value,
+   image
+  };
 
- const p={
-  id:id||Date.now(),
-  name,
-  price,
-  category:document.getElementById("pCategory").value,
-  sizes:document.getElementById("pSizes").value,
-  color:document.getElementById("pColor").value,
-  description:document.getElementById("pDescription").value,
-  image:document.getElementById("pImage").value.trim()
- };
+  if(id){
+   products=products.map(x=>x.id===id?p:x);
+  }else{
+   products.push(p);
+  }
 
- if(id){
-  products=products.map(x=>x.id===id?p:x);
- }else{
-  products.push(p);
+  persist();
+  resetProductForm();
+  renderProducts();
+  renderAdmin();
  }
 
- persist();
- resetProductForm();
- renderProducts();
- renderAdmin();
+ if(file){
+  const reader=new FileReader();
+  reader.onload=function(){
+   finishSave(reader.result);
+  };
+  reader.readAsDataURL(file);
+ }else{
+  finishSave("");
+ }
 }
 
 function editProduct(id){

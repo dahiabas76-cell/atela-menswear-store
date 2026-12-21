@@ -486,5 +486,49 @@ function escapeAttr(s){
 document.getElementById("year").textContent=new Date().getFullYear();
 renderProducts();
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyADXClBFt1zzGCOWvcYRelVY6KXUMKNo-Y",
+  authDomain: "atela-official-store.firebaseapp.com",
+  projectId: "atela-official-store",
+  storageBucket: "atela-official-store.firebasestorage.app",
+  messagingSenderId: "991385546596",
+  appId: "1:991385546596:web:2facccba5283ed11b0d471"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadAtelaProducts() {
+  try {
+    const snapshot = await getDocs(collection(db, "products"));
+
+    if (!snapshot.empty) {
+      products = snapshot.docs
+        .map((doc, index) => ({
+          ...doc.data(),
+          id: index + 1,
+          image: doc.data().image || ""
+        }))
+        .filter(p => p.available !== false);
+
+      renderProducts();
+    }
+  } catch (error) {
+    console.error("ATELA products:", error);
+  }
+}
+
+loadAtelaProducts();
+</script>
+
 </body>
 </html>
